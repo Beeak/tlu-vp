@@ -94,6 +94,106 @@ app.get("/eestifilm", (req, res) => {
   res.render("eestifilm");
 });
 
+app.get("/eestifilm/filmid/add", (req, res) => {
+  res.render("eestifilm_movie_add", {
+    notice: "Ootan sisestust!",
+    titleInput: null,
+    releaseYearInput: null,
+    durationInput: null,
+    descriptionInput: null,
+  });
+});
+
+app.post("/eestifilm/filmid/add", async (req, res) => {
+  const { titleInput, releaseYearInput, durationInput, descriptionInput } =
+    req.body;
+  const releaseYear = Number(releaseYearInput);
+  const duration = Number(durationInput);
+
+  if (
+    !titleInput ||
+    !releaseYearInput ||
+    !durationInput ||
+    !Number.isInteger(releaseYear) ||
+    releaseYear < 1888 ||
+    !Number.isInteger(duration) ||
+    duration <= 0
+  ) {
+    return res.render("eestifilm_movie_add", {
+      notice: "Andmed on puudulikud või vigased!",
+      titleInput,
+      releaseYearInput,
+      durationInput,
+      descriptionInput,
+    });
+  }
+
+  try {
+    const sqlReq =
+      "INSERT INTO movie (title, release_year, duration_minutes, description) VALUES (?, ?, ?, ?)";
+    await (await conn).execute(sqlReq, [
+      titleInput,
+      releaseYear,
+      duration,
+      descriptionInput || null,
+    ]);
+    res.render("eestifilm_movie_add", {
+      notice: "Film salvestati!",
+      titleInput: null,
+      releaseYearInput: null,
+      durationInput: null,
+      descriptionInput: null,
+    });
+  } catch (err) {
+    console.log("Viga andmebaasiga suhtlemisel: " + err);
+    res.render("eestifilm_movie_add", {
+      notice: "Tekkis viga, filmi ei salvestatud!",
+      titleInput,
+      releaseYearInput,
+      durationInput,
+      descriptionInput,
+    });
+  }
+});
+
+app.get("/eestifilm/ametid/add", (req, res) => {
+  res.render("eestifilm_profession_add", {
+    notice: "Ootan sisestust!",
+    titleInput: null,
+    descriptionInput: null,
+  });
+});
+
+app.post("/eestifilm/ametid/add", async (req, res) => {
+  const { titleInput, descriptionInput } = req.body;
+
+  if (!titleInput) {
+    return res.render("eestifilm_profession_add", {
+      notice: "Ameti nimetus on kohustuslik!",
+      titleInput,
+      descriptionInput,
+    });
+  }
+
+  try {
+    const sqlReq =
+      "INSERT INTO profession (title, description) VALUES (?, ?)";
+    await (await conn).execute(sqlReq, [titleInput, descriptionInput || null]);
+    res.render("eestifilm_profession_add", {
+      notice: "Amet salvestati!",
+      titleInput: null,
+      descriptionInput: null,
+    });
+  } catch (err) {
+    console.log("Viga andmebaasiga suhtlemisel: " + err);
+    res.render("eestifilm_profession_add", {
+      notice: "Tekkis viga, ametit ei salvestatud!",
+      titleInput,
+      descriptionInput,
+    });
+  }
+});
+
 app.get("/eestifilm/inimesed", async (req, res) => {
   try {
     const sqlReq = "SELECT * FROM person ORDER by last_name";
@@ -111,20 +211,38 @@ app.get("/eestifilm/inimesed", async (req, res) => {
 });
 
 app.get("/eestifilm/inimesed/add", (req, res) => {
-  res.render("eestifilminimesed_add", { notice: "Ootan sisestust!" });
+  res.render("eestifilminimesed_add", {
+    notice: "Ootan sisestust!",
+    firstNameInput: null,
+    lastNameInput: null,
+    bornInput: null,
+    deceasedInput: null,
+  });
 });
 
 app.post("/eestifilm/inimesed/add", async (req, res) => {
   console.log(req.body);
+  const now = new Date();
+  const bornDate = new Date(req.body.bornInput);
+  const deceasedDate = new Date(req.body.deceasedInput);
   if (
     !req.body.firstNameInput ||
     !req.body.lastNameInput ||
     !req.body.bornInput ||
-    req.body.bornInput >= new Date()
+    isNaN(bornDate.getTime()) ||
+    bornDate > now ||
+    (req.body.deceasedInput != "" &&
+      (isNaN(deceasedDate.getTime()) ||
+        deceasedDate > now ||
+        deceasedDate < bornDate))
   ) {
     console.log("Andmed pole korrektsed");
     return res.render("eestifilminimesed_add", {
       notice: "Andmed on puudulikud!",
+      firstNameInput: req.body.firstNameInput,
+      lastNameInput: req.body.lastNameInput,
+      bornInput: req.body.bornInput,
+      deceasedInput: req.body.deceasedInput,
     });
   }
   try {
@@ -143,11 +261,19 @@ app.post("/eestifilm/inimesed/add", async (req, res) => {
     ]);
     res.render("eestifilminimesed_add", {
       notice: "Tekkis viga, andmed salvestati!",
+      firstNameInput: null,
+      lastNameInput: null,
+      bornInput: null,
+      deceasedInput: null,
     });
   } catch (err) {
     console.log("Viga andmebaasiga suhtlemisel: " + err);
     res.render("eestifilminimesed_add", {
       notice: "Tekkis viga, andmeid ei salvestatud!",
+      firstNameInput: req.body.firstNameInput,
+      lastNameInput: req.body.lastNameInput,
+      bornInput: req.body.bornInput,
+      deceasedInput: req.body.deceasedInput,
     });
   } finally {
     if (conn) {

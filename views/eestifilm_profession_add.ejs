@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lisa amet</title>
+  </head>
+  <body>
+    <h1>Lisa filmiga seotud amet</h1>
+    <ul>
+      <li><a href="/eestifilm">Eesti film</a></li>
+      <li><a href="/">Tagasi avalehele</a></li>
+    </ul>
+    <form method="POST">
+      <label for="titleInput">Ameti nimetus</label>
+      <input
+        id="titleInput"
+        type="text"
+        name="titleInput"
+        value="<%= titleInput || '' %>"
+        required
+      />
+      <br />
+      <label for="descriptionInput">Kirjeldus</label>
+      <textarea id="descriptionInput" name="descriptionInput"><%= descriptionInput || '' %></textarea>
+      <br />
+      <input type="submit" value="Salvesta" />
+    </form>
+    <p><%= notice || "" %></p>
+  </body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lisa film</title>
+  </head>
+  <body>
+    <h1>Lisa film</h1>
+    <ul>
+      <li><a href="/eestifilm">Eesti film</a></li>
+      <li><a href="/">Tagasi avalehele</a></li>
+    </ul>
+    <form method="POST">
+      <label for="titleInput">Filmi pealkiri</label>
+      <input
+        id="titleInput"
+        type="text"
+        name="titleInput"
+        value="<%= titleInput || '' %>"
+        required
+      />
+      <br />
+      <label for="releaseYearInput">Filmi väljalaskeaasta</label>
+      <input
+        id="releaseYearInput"
+        type="number"
+        name="releaseYearInput"
+        value="<%= releaseYearInput || '' %>"
+        min="1888"
+        required
+      />
+      <br />
+      <label for="durationInput">Filmi pikkus minutites</label>
+      <input
+        id="durationInput"
+        type="number"
+        name="durationInput"
+        value="<%= durationInput || '' %>"
+        min="1"
+        required
+      />
+      <br />
+      <label for="descriptionInput">Kirjeldus</label>
+      <textarea id="descriptionInput" name="descriptionInput"><%= descriptionInput || '' %></textarea>
+      <br />
+      <input type="submit" value="Salvesta" />
+    </form>
+    <p><%= notice || "" %></p>
+  </body>
+</html>
