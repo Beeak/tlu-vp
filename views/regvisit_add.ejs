@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <title>Henry Kalvi Kaalma, veebiprogrammeerimine</title>
+  </head>
+  <body>
+    <img src="/img/veebiprogrammeerimine_2026_TA.png" alt="" />
+    <h1>Henry Kalvi Kaalma, veebiprogrammeerimine</h1>
+    <h1>Külastuse registreerimine</h1>
+    <hr />
+    <form method="POST">
+      <label for="nameInput">Nimi</label>
+      <input
+        id="nameInput"
+        type="text"
+        name="nameInput"
+        placeholder="Kirjuta siia oma nimi"
+      />
+      <br />
+      <input id="reqSubmit" type="submit" value="Salvesta" />
+    </form>
+    <p><%= notice %></p>
+    <hr />
+    <a href="/regvisit">Tagasi külastuste avalehele</a>
+  </body>
+</html>

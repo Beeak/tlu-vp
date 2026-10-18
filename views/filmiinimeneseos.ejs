@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <title>Henry Kalvi Kaalma, veebiprogrammeerimine</title>
+  </head>
+  <body>
+    <img src="/img/veebiprogrammeerimine_2026_TA.png" alt="" />
+    <h1>Henry Kalvi Kaalma, veebiprogrammeerimine</h1>
+    <p>
+      See leht on loodud veebiprogrammeerimise kursusel
+      <a href="https://www.tlu.ee">Tallinna Ülikoolis</a> ning ei sisalda
+      tõsiseltvõetavat sisu!
+    </p>
+    <h1>Eesti filmiinimesed ja nende seosed filmidega</h1>
+    <hr />
+    <p>Siin lehel on naha Eesti filmiinimestega seonduvaid filme, rolle filmis ja rolli nimesid</p>
+    <hr />
+    <ul>
+      <li><a href="/eestifilm">Eesti film</a></li>
+      <li><a href="/">Tagasi avalehele</a></li>
+    </ul>
+    <ol>
+      <% characterList.forEach(function(character) { %>
+      <li>
+        <%= character.first_name %> <%= character.last_name %> -
+        <%= character.profession_title %><% if (character.character_name) { %>,
+        tegelaskuju "<%= character.character_name %>"<% } %>, filmis
+        "<%= character.movie_title %>"
+      </li>
+      <% }); %>
+    </ol>
+  </body>
+</html>

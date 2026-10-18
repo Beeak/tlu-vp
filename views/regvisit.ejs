@@ -13,19 +13,10 @@
       tõsiseltvõetavat sisu!
     </p>
     <h1>Kulastused</h1>
-    <p>Reigstreeri oma kulastus sellele veebilehel</p>
+    <h1>Viimane külastus</h1>
     <hr />
-    <form method="POST">
-      <label for="nameInput">Nimi</label>
-      <input
-        id="nameInput"
-        type="text"
-        name="nameInput"
-        placeholder="Kirjuta siia oma nimi"
-      />
-      <br />
-      <input id="reqSubmit" type="submit" name="reqSubmit" value="Salvesta" />
-    </form>
+    <p><%= lastVisit %></p>
+    <p><a href="/regvisit/add">Registreeri külastus</a></p>
     <hr />
     <a href="/">Tagasi avalehele</a>
   </body>

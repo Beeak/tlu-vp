@@ -2,10 +2,20 @@
 <html lang="et">
   <head>
     <meta charset="utf-8" />
-    <title>Lisa film</title>
+    <title>Henry Kalvi Kaalma, veebiprogrammeerimine</title>
   </head>
   <body>
-    <h1>Lisa film</h1>
+    <img src="/img/veebiprogrammeerimine_2026_TA.png" alt="" />
+    <h1>Henry Kalvi Kaalma, veebiprogrammeerimine</h1>
+    <p>
+      See leht on loodud veebiprogrammeerimise kursusel
+      <a href="https://www.tlu.ee">Tallinna Ülikoolis</a> ning ei sisalda
+      tõsiseltvõetavat sisu!
+    </p>
+    <h1>Eesti filmiga seotud filmid</h1>
+    <hr />
+    <p>Siin lehel saab Eesti filme lisada andmebaasi.</p>
+    <hr />
     <ul>
       <li><a href="/eestifilm">Eesti film</a></li>
       <li><a href="/">Tagasi avalehele</a></li>
@@ -41,7 +51,9 @@
       />
       <br />
       <label for="descriptionInput">Kirjeldus</label>
-      <textarea id="descriptionInput" name="descriptionInput"><%= descriptionInput || '' %></textarea>
+      <textarea id="descriptionInput" name="descriptionInput">
+<%= descriptionInput || '' %></textarea
+      >
       <br />
       <input type="submit" value="Salvesta" />
     </form>
