@@ -13,6 +13,9 @@ const eestifilmRouter = require("./routes/eestifilmRoutes");
 //regvisit marsruudid
 const regvisitRouter = require("./routes/regvisitRoutes");
 
+//galerii uploadimis marsruudid
+const galleryUploadRouter = require("./routes/galleryRoutes");
+
 //moodul .env faili lugemiseks, keskkonnamuutujate parisimiseks
 require("dotenv").config();
 
@@ -26,7 +29,7 @@ app.set("view engine", "ejs");
 //maaran uhe paris kataloogi virtuaalses serveris kattesaadavaks
 app.use(express.static("public"));
 
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true })); //kui vormidest ainult tekst, siis false
 
 //marsuudid
 app.get("/", (req, res) => {
@@ -55,5 +58,6 @@ app.get("/info", (req, res) => {
 
 app.use("/regvisit", regvisitRouter);
 app.use("/eestifilm", eestifilmRouter);
+app.use("/gallery", galleryUploadRouter);
 
 app.listen(PORT);
