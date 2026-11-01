@@ -16,6 +16,13 @@
     <hr />
     <p>Leht avati: <%= dayNow %>, <%= dateNow %>, <%= timeNow %></p>
 
+    <% if (latestPhoto) { %>
+      <img
+        src="/gallery/normal/<%= latestPhoto.filename %>"
+        alt="<%= latestPhoto.alttext %>"
+      />
+    <% } %>
+
     <ul>
       <li><a href="/vanasona">Tänane vanasõna</a></li>
 
@@ -24,7 +31,8 @@
       <li><a href="/regvisit">Külastused</a></li>
 
       <li><a href="/eestifilm">Eesti filmid</a></li>
-      <li><a href="/galleryphotoupload">Galerii piltide laadimine</a></li>
+      <li><a href="/gallery">Galerii piltide laadimine</a></li>
+      <li><a href="/gallery/photos">Fotogalerii</a></li>
     </ul>
   </body>
 </html>

@@ -1,4 +1,5 @@
 const express = require("express");
+require("dotenv").config();
 
 //moodul URL-i lahtiharutamiseks, et saaks POST osad ka katte
 // const bodyparser = require("body-parser");
@@ -15,9 +16,7 @@ const regvisitRouter = require("./routes/regvisitRoutes");
 
 //galerii uploadimis marsruudid
 const galleryUploadRouter = require("./routes/galleryRoutes");
-
-//moodul .env faili lugemiseks, keskkonnamuutujate parisimiseks
-require("dotenv").config();
+const { getLatestPublicPhoto } = require("./controllers/galleryController");
 
 const PORT = 5021;
 // kaivitan express.js functioni ning annan nimeks "app"
@@ -32,14 +31,19 @@ app.use(express.static("public"));
 app.use(express.urlencoded({ extended: true })); //kui vormidest ainult tekst, siis false
 
 //marsuudid
-app.get("/", (req, res) => {
+app.get("/", async (req, res) => {
   //   res.send("Express.js laks kaima ja serveerib meile veebi.");
 
   const dayNow = dateET.fullDay();
   const dateNow = dateET.fullDate();
   const timeNow = dateET.fullTime();
 
-  res.render("index", { dayNow, dateNow, timeNow });
+  try {
+    const latestPhoto = await getLatestPublicPhoto();
+    res.render("index", { dayNow, dateNow, timeNow, latestPhoto });
+  } catch (err) {
+    console.error("Viga uusima avaliku foto lugemisel:", err);
+  }
 });
 
 app.get("/vanasona", async (req, res) => {
