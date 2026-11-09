@@ -18,6 +18,8 @@ const regvisitRouter = require("./routes/regvisitRoutes");
 const galleryUploadRouter = require("./routes/galleryRoutes");
 const { getLatestPublicPhoto } = require("./controllers/galleryController");
 
+const authRouter = require("./routes/authRoutes");
+
 const PORT = 5021;
 // kaivitan express.js functioni ning annan nimeks "app"
 const app = express();
@@ -46,6 +48,16 @@ app.get("/", async (req, res) => {
   }
 });
 
+//sisselogitud kasutajate avaleht
+app.get("/home", (req, res) => {
+  res.render("home");
+});
+
+//sisselogitud kasutajate avaleht
+app.get("/logout", (req, res) => {
+  res.redirect("/");
+});
+
 app.get("/vanasona", async (req, res) => {
   try {
     wisdom = await folkWisdom.wisdom();
@@ -63,5 +75,8 @@ app.get("/info", (req, res) => {
 app.use("/regvisit", regvisitRouter);
 app.use("/eestifilm", eestifilmRouter);
 app.use("/gallery", galleryUploadRouter);
+app.use("/signup", authRouter);
+app.use("/signin", authRouter);
+app.use("/logout", authRouter);
 
 app.listen(PORT);
