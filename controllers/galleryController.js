@@ -6,8 +6,7 @@ const sharp = require("sharp");
 const originalPath = process.env.UPLOAD_ORIGINAL_PATH;
 const resizedPath = process.env.UPLOAD_RESIZED_PATH;
 const thumbnailPath = process.env.UPLOAD_THUMBNAIL_PATH;
-const watermarkPath =
-  process.env.WATERMARK_PATH || "./public/img/TLU-logo.jpg";
+const watermarkPath = process.env.WATERMARK_PATH || "./public/img/TLU-logo.jpg";
 
 const conn = mysql.createConnection({
   host: process.env.DB_HOST,
@@ -27,32 +26,163 @@ const getLatestPublicPhoto = async () => {
   return rows[0];
 };
 
+const galleryHome = (req, res) => {
+  res.redirect("/gallery/1");
+};
+
+//@desc page for seeing all images
+//@route GET /galleryphotos
+//@access private
 const galleryPhotos = async (req, res) => {
+  let page = parseInt(req.params.page);
+  let skip = 0;
+  const limit = 5;
+  //kontrollime et lk number poleks liiga vaike voi et ta uldse on number
+  if (page < 1 || isNaN(page)) {
+    page = 1;
+  }
   try {
-    const sqlReq = `
-      SELECT filename, alt AS alttext FROM galleryphotos
-      WHERE privacy >= 2 AND deleted IS NULL ORDER BY id DESC`;
-    const [photos] = await (await conn).execute(sqlReq);
+    //uurime palju galeriisse sobivaid fotosid uldse on
+    const privacy = 2;
+    let sqlReq =
+      "SELECT count(id) AS photos FROM galleryphotos WHERE privacy >= ? AND deleted IS NULL";
+    const [countResult] = await (await conn).execute(sqlReq, [privacy]);
+    const photoCount = countResult[0].photos;
+
+    //kui lehekulje nr on liiga suur
+    if ((page - 1) * limit >= photoCount) {
+      //valin koige viimase voimaliku lehekulje
+      page = Math.max(1, Math.ceil(photoCount / limit));
+    }
+    skip = (page - 1) * limit;
+
+    //teeme navigatsioonilingid
+    let galleryLinks =
+      page === 1
+        ? "Eelmine leht"
+        : `<a href="/gallery/${page - 1}">Eelmine leht</a>`;
+    galleryLinks += " &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;";
+    galleryLinks +=
+      page * limit >= photoCount
+        ? "Järgmine leht"
+        : `<a href="/gallery/${page + 1}">Järgmine leht</a>`;
+
+    sqlReq = `
+      SELECT id, filename, alt AS alttext FROM galleryphotos
+      WHERE privacy >= 2 AND deleted IS NULL ORDER BY id DESC LIMIT ?, ?`;
+    const [photos] = await (await conn).execute(sqlReq, [skip, limit]);
     photos.forEach((photo) => {
       photo.alttext = photo.alttext || "Galerii foto";
     });
-    res.render("galleryphotos", { photos });
+    res.render("galleryphotos", { photos, links: galleryLinks });
   } catch (err) {
     console.error("Viga galerii fotode lugemisel:", err);
     res.status(500).send("Galerii fotode laadimine ebaõnnestus.");
   }
 };
 
+//@desc page for seeing all personal images
+//@route GET /galleryphotos/private
+//@access private
+const galleryPhotosPrivate = async (req, res) => {
+  let page = parseInt(req.params.page);
+  let skip = 0;
+  const limit = 5;
+  //kontrollime et lk number poleks liiga vaike voi et ta uldse on number
+  if (page < 1 || isNaN(page)) {
+    page = 1;
+  }
+  try {
+    const userId = req.session.userId;
+    let sqlReq =
+      "SELECT count(id) AS photos FROM galleryphotos WHERE user_id = ? AND deleted IS NULL";
+    const [countResult] = await (await conn).execute(sqlReq, [userId]);
+    const photoCount = countResult[0].photos;
+
+    //kui lehekulje nr on liiga suur
+    if ((page - 1) * limit >= photoCount) {
+      //valin koige viimase voimaliku lehekulje
+      page = Math.max(1, Math.ceil(photoCount / limit));
+    }
+    skip = (page - 1) * limit;
+
+    //teeme navigatsioonilingid
+    let galleryLinks =
+      page === 1
+        ? "Eelmine leht"
+        : `<a href="/gallery/photos/private/${page - 1}">Eelmine leht</a>`;
+    galleryLinks += " &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;";
+    galleryLinks +=
+      page * limit >= photoCount
+        ? "Järgmine leht"
+        : `<a href="/gallery/photos/private/${page + 1}">Järgmine leht</a>`;
+
+    sqlReq = `
+      SELECT id, filename, alt AS alttext FROM galleryphotos
+      WHERE deleted IS NULL AND user_id = ? ORDER BY id DESC LIMIT ?, ?`;
+    const [photos] = await (await conn).execute(sqlReq, [userId, skip, limit]);
+    photos.forEach((photo) => {
+      photo.alttext = photo.alttext || "Galerii foto";
+    });
+    res.render("galleryphotosprivate", { photos, links: galleryLinks });
+  } catch (err) {
+    console.error("Viga galerii fotode lugemisel:", err);
+    res.status(500).send("Galerii fotode laadimine ebaõnnestus.");
+  }
+};
+
+//@desc page for editing a private photo
+//@route GET /galleryphotos/private/edit/:photo
+//@access private
+const galleryPhotoPrivateEdit = async (req, res) => {
+  try {
+    const photoId = parseInt(req.params.photo, 10);
+    if (!Number.isInteger(photoId) || photoId < 1) {
+      return res.status(404).send("Fotot ei leitud.");
+    }
+
+    const userId = req.session.userId;
+    let sqlReq =
+      "SELECT id, filename, alt AS alttext FROM galleryphotos WHERE id = ? AND user_id = ? AND deleted IS NULL";
+    const [photos] = await (await conn).execute(sqlReq, [photoId, userId]);
+    if (!photos[0]) {
+      return res.status(404).send("Fotot ei leitud.");
+    }
+
+    res.render("galleryphotosprivateedit", { photo: photos[0] });
+  } catch (err) {
+    console.error("Viga galerii fotode lugemisel:", err);
+    res.status(500).send("Galerii fotode laadimine ebaõnnestus.");
+  }
+};
+
+//@desc page for editing a private photo
+//@route POST /galleryphotos/private/edit/:photo
+//@access private
+const galleryPhotoPrivateEditPost = async (req, res) => {
+  try {
+    const userId = req.session.userId;
+
+    sqlReq = "UPDATE galleryphotos SET privacy = ?, alttext=? WHERE id=?";
+    const [result] = await (
+      await conn
+    ).execute(sqlReq, [privacyInput, altInput, photoId]);
+  } catch (err) {
+    console.error("Viga foto uuendamisel:", err);
+    res.status(500).send("Foto uuendamine ebaõnnestus.");
+  }
+};
+
 //@desc home page for gallery photo iuploading
 //@route GET /gallery
-//@access public
+//@access private
 const galleryPhotoUpload = (req, res) => {
   res.render("gallery");
 };
 
 //@desc home page for gallery photo iuploading
 //@route POST /gallery
-//@access public
+//@access private
 const galleryPhotoUploadPost = async (req, res) => {
   console.log(req.body);
   console.log(req.file);
@@ -81,8 +211,10 @@ const galleryPhotoUploadPost = async (req, res) => {
       .toFile(path.join(thumbnailPath, fileName));
     let sqlReq =
       "INSERT INTO galleryphotos (filename, original_name, alt, privacy, user_id) VALUES (?, ?, ?, ?, ?) ";
-    const userId = 1; //see on ajutine kuni paris kasutajakontod teeme
-    const [result] = await (await conn).execute(sqlReq, [
+    const userId = req.session.userId;
+    const [result] = await (
+      await conn
+    ).execute(sqlReq, [
       fileName,
       req.file.originalname,
       req.body.altInput?.trim() || "Uusim avalik foto",
@@ -99,7 +231,10 @@ const galleryPhotoUploadPost = async (req, res) => {
 
 module.exports = {
   getLatestPublicPhoto,
+  galleryHome,
   galleryPhotos,
+  galleryPhotosPrivate,
+  galleryPhotoPrivateEdit,
   galleryPhotoUpload,
   galleryPhotoUploadPost,
 };

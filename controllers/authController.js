@@ -106,16 +106,18 @@ const signinPage = (req, res) => {
 };
 
 const signinPagePost = async (req, res) => {
+  const email = req.body.emailInput?.trim();
+
   //kontrollime, kas koik on olemas
   if (!email || !req.body.passwordInput) {
-    return res.render("signup", { notice: "Andmeid on puudu!" });
+    return res.render("signin", { notice: "Andmeid on puudu!" });
   }
 
   try {
     let sqlReq = "SELECT id, password FROM users WHERE email = ?";
     const [users] = await (await conn).execute(sqlReq, [email]);
     if (users.length === 0) {
-      return res.render("signup", {
+      return res.render("signin", {
         notice: "Sisestatud kasutajatunnus voi parool oli vale",
       });
     }
@@ -124,14 +126,17 @@ const signinPagePost = async (req, res) => {
     const match = await argon.verify(users[0].password, req.body.passwordInput);
 
     if (match) {
-      console.log("Oled sisse logitud kasutajana:" + users[0].id);
+      // console.log("Oled sisse logitud kasutajana:" + users[0].id);
+      //kaivitame sessiiooni ja loome sessiooni muutujad
+      req.session.userId = users[0].id;
       return res.redirect("/home");
     } else {
-      return res.render("signup", {
+      return res.render("signin", {
         notice: "Sisestatud kasutajatunnus voi parool oli vale",
       });
     }
   } catch (err) {
+    console.error("Sisselogimine ebaõnnestus:", err);
     res.status(500).render("signin", { notice: "Sisselogimine ebaonnestus." });
   }
 };

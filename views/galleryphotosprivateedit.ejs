@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <title>Henry Kalvi Kaalma, veebiprogrammeerimine</title>
+    <link rel="stylesheet" href="/style/gallery.css" />
+    <!-- <script src="/js/gallery.js" defer></script> -->
+  </head>
+  <body>
+    <img src="img/veebiprogrammeerimine_2026_TA.png" alt="" />
+    <h1>Fotogalerii</h1>
+    <p>
+      See leht on loodud veebiprogrammeerimise kursusel
+      <a href="https://www.tlu.ee">Tallinna Ülikoolis</a> ning ei sisalda
+      tõsiseltvõetavat sisu!
+    </p>
+    <hr />
+    <p><a href="/home">Tagasi avalehele</a></p>
+    <p><a href="/gallery">Lae foto üles</a></p>
+    <p><a href="/gallery/photos">Kõik galeriifotod</a></p>
+
+    <div id="gallery" class="gallery">
+      <p>
+        <img
+          class=""
+          src="/gallery/normal/<%= photo.filename %>"
+          alt="<%= photo.alttext %>"
+          data-id="<%= photo.id %>"
+          data-filename="<%= photo.filename %>"
+        />
+      </p>
+    </div>
+    <form
+      action="/gallery/photos/private"
+      method="POST"
+      enctype="multipart/form-data"
+    >
+      <label for="altInput">Foto alternatiiv tekst</label>
+      <input
+        id="altInput"
+        name="altInput"
+        type="text"
+        value="<%= photo.alttext %>"
+      />
+      <br />
+      <label for="privacyInput1">Privaatne (ainult ise naen)</label>
+      <br />
+      <input
+        id="privacyInput1"
+        name="privacyInput"
+        type="radio"
+        value="1"
+        checked
+      />
+      <br />
+      <label for="privacyInput2">Sisselogitud kasutajatel</label>
+      <br />
+      <input id="privacyInput2" name="privacyInput" type="radio" value="2" />
+      <br />
+      <label for="privacyInput3">Avalik</label>
+      <br />
+      <input id="privacyInput3" name="privacyInput" type="radio" value="3" />
+      <br />
+      <input
+        id="photoSubmit"
+        name="photoSubmit"
+        type="submit"
+        value="Lae ules"
+      />
+    </form>
+  </body>
+</html>

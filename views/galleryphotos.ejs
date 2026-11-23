@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <title>Henry Kalvi Kaalma, veebiprogrammeerimine</title>
+    <link rel="stylesheet" href="/style/gallery.css">
+    <script src="/js/gallery.js" defer></script>
   </head>
   <body>
     <img src="img/veebiprogrammeerimine_2026_TA.png" alt="" />
@@ -15,11 +17,26 @@
     <hr />
     <p><a href="/home">Tagasi avalehele</a></p>
     <p><a href="/gallery">Lae foto üles</a></p>
-    <% photos.forEach((photo) => { %>
-      <p>
-        <img src="/gallery/normal/<%= photo.filename %>" alt="<%= photo.alttext %>" />
-        <%= photo.alttext %>
-      </p>
-    <% }); %>
+    <p><a href="/gallery/photos/private">Minu fotod</a></p>
+    <dialog id="modal" class="modalarea">
+      <span id="modalClose" class="modalclose">&times;</span>
+      <div class="modalhorizontal">
+        <div class="modalvertical">
+          <p id="modalCaption"></p>
+          <img id="modalImage" src="img/empty.png" alt="galerii pilt">
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Galerii linkide nagemine -->
+    <p><%- links %></p>
+    
+    <div id="gallery" class="gallery">
+      <% photos.forEach((photo) => { %>
+        <p class="">
+          <img class="thumbs" src="/gallery/thumbs/<%= photo.filename %>" alt="<%= photo.alttext %>" data-id="<%= photo.id %>" data-filename="<%= photo.filename %>" />
+        </p>
+      <% }); %>
+    </div>
   </body>
 </html>

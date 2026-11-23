@@ -1,8 +1,13 @@
 const express = require("express");
+const session = require("express-session");
+const MySQLStore = require("express-mysql-session")(session);
+
 require("dotenv").config();
 
 //moodul URL-i lahtiharutamiseks, et saaks POST osad ka katte
 // const bodyparser = require("body-parser");
+
+const checkLogin = require("./src/checkLogin");
 
 //moodul andmebaasiga suhtlemiseks, promises osaga async programmeerimise jaoks
 const dateET = require("./src/dateTimeET");
@@ -23,6 +28,34 @@ const authRouter = require("./routes/authRoutes");
 const PORT = 5021;
 // kaivitan express.js functioni ning annan nimeks "app"
 const app = express();
+
+// votan kasutusele sessiiooni
+// app.use(
+//   session({
+//     secret: process.env.SES_SECRET,
+//     saveUninitialized: false,
+//     resave: false,
+//   }),
+// );
+
+const sessionStore = new MySQLStore({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+});
+app.use(
+  session({
+    secret: process.env.SES_SECRET,
+    store: sessionStore,
+    saveUninitialized: false,
+    resave: false,
+    cookie: {
+      // 1 tund
+      maxAge: 1000 * 60 * 60 * 1, // sessiooni kupsiste aegumisaeg
+    },
+  }),
+);
 
 //maarame veebilehtedele mallide renderdamise mootori
 app.set("view engine", "ejs");
@@ -49,11 +82,15 @@ app.get("/", async (req, res) => {
 });
 
 //sisselogitud kasutajate avaleht
-app.get("/home", (req, res) => {
-  res.render("home");
+app.get("/home", checkLogin.isLogin, (req, res) => {
+  const dayNow = dateET.fullDay();
+  const dateNow = dateET.fullDate();
+  const timeNow = dateET.fullTime();
+
+  res.render("home", { dayNow, dateNow, timeNow });
 });
 
-//sisselogitud kasutajate avaleht
+//valjalogimine
 app.get("/logout", (req, res) => {
   res.redirect("/");
 });
@@ -75,8 +112,6 @@ app.get("/info", (req, res) => {
 app.use("/regvisit", regvisitRouter);
 app.use("/eestifilm", eestifilmRouter);
 app.use("/gallery", galleryUploadRouter);
-app.use("/signup", authRouter);
-app.use("/signin", authRouter);
-app.use("/logout", authRouter);
+app.use(authRouter);
 
 app.listen(PORT);
