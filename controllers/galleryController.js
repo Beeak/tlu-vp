@@ -132,18 +132,18 @@ const galleryPhotosPrivate = async (req, res) => {
 };
 
 //@desc page for editing a private photo
-//@route GET /galleryphotos/private/edit/:photo
+//@route GET /gallery/photos/private/edit/:id
 //@access private
 const galleryPhotoPrivateEdit = async (req, res) => {
   try {
-    const photoId = parseInt(req.params.photo, 10);
+    const photoId = parseInt(req.params.id, 10);
     if (!Number.isInteger(photoId) || photoId < 1) {
       return res.status(404).send("Fotot ei leitud.");
     }
 
     const userId = req.session.userId;
     let sqlReq =
-      "SELECT id, filename, alt AS alttext FROM galleryphotos WHERE id = ? AND user_id = ? AND deleted IS NULL";
+      "SELECT id, filename, alt AS alttext, privacy FROM galleryphotos WHERE id = ? AND user_id = ? AND deleted IS NULL";
     const [photos] = await (await conn).execute(sqlReq, [photoId, userId]);
     if (!photos[0]) {
       return res.status(404).send("Fotot ei leitud.");
@@ -157,16 +157,45 @@ const galleryPhotoPrivateEdit = async (req, res) => {
 };
 
 //@desc page for editing a private photo
-//@route POST /galleryphotos/private/edit/:photo
+//@route POST /gallery/photos/private/edit/:id
 //@access private
 const galleryPhotoPrivateEditPost = async (req, res) => {
   try {
+    const photoId = Number(req.params.id);
     const userId = req.session.userId;
+    if (!Number.isInteger(photoId) || photoId < 1) {
+      return res.status(404).send("Fotot ei leitud.");
+    }
 
-    sqlReq = "UPDATE galleryphotos SET privacy = ?, alttext=? WHERE id=?";
-    const [result] = await (
-      await conn
-    ).execute(sqlReq, [privacyInput, altInput, photoId]);
+    let sqlReq =
+      "SELECT id FROM galleryphotos WHERE id = ? AND user_id = ? AND deleted IS NULL";
+    const [photos] = await (await conn).execute(sqlReq, [photoId, userId]);
+    if (!photos[0]) {
+      return res.status(404).send("Fotot ei leitud.");
+    }
+
+    if (req.body.photoDelete !== undefined) {
+      sqlReq =
+        "UPDATE galleryphotos SET deleted = 1 WHERE id = ? AND user_id = ? AND deleted IS NULL";
+      await (await conn).execute(sqlReq, [photoId, userId]);
+    } else {
+      const privacy = Number(req.body.privacyInput);
+      const alttext = req.body.altInput;
+      if (
+        ![1, 2, 3].includes(privacy) ||
+        typeof alttext !== "string" ||
+        alttext.length > 256
+      ) {
+        return res.status(400).send("Foto andmed ei sobi.");
+      }
+
+      sqlReq =
+        "UPDATE galleryphotos SET privacy = ?, alt = ? WHERE id = ? AND user_id = ? AND deleted IS NULL";
+      await (
+        await conn
+      ).execute(sqlReq, [privacy, alttext.trim(), photoId, userId]);
+    }
+    res.redirect("/gallery/photos/private");
   } catch (err) {
     console.error("Viga foto uuendamisel:", err);
     res.status(500).send("Foto uuendamine ebaõnnestus.");
@@ -235,6 +264,7 @@ module.exports = {
   galleryPhotos,
   galleryPhotosPrivate,
   galleryPhotoPrivateEdit,
+  galleryPhotoPrivateEditPost,
   galleryPhotoUpload,
   galleryPhotoUploadPost,
 };

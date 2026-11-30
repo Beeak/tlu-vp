@@ -26,8 +26,8 @@ router.route("/").get(galleryPhotoUpload);
 router.route("/photos").get(galleryHome);
 router.route("/photos/private").get(galleryPhotosPrivate);
 router.route("/photos/private/:page").get(galleryPhotosPrivate);
-router.route("/photos/private/edit/:photo").get(galleryPhotoPrivateEdit);
-router.route("/photos/private/edit/:photo").post(galleryPhotoPrivateEditPost);
+router.route("/photos/private/edit/:id").get(galleryPhotoPrivateEdit);
+router.route("/photos/private/edit/:id").post(galleryPhotoPrivateEditPost);
 router.route("/:page").get(galleryPhotos);
 
 //post osa suunatakse labi vahevara - upload

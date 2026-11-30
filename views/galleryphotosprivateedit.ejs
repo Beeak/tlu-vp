@@ -30,11 +30,7 @@
         />
       </p>
     </div>
-    <form
-      action="/gallery/photos/private"
-      method="POST"
-      enctype="multipart/form-data"
-    >
+    <form action="/gallery/photos/private/edit/<%= photo.id %>" method="POST">
       <label for="altInput">Foto alternatiiv tekst</label>
       <input
         id="altInput"
@@ -50,16 +46,28 @@
         name="privacyInput"
         type="radio"
         value="1"
-        checked
+        <%= photo.privacy === 1 ? "checked" : "" %>
       />
       <br />
       <label for="privacyInput2">Sisselogitud kasutajatel</label>
       <br />
-      <input id="privacyInput2" name="privacyInput" type="radio" value="2" />
+      <input
+        id="privacyInput2"
+        name="privacyInput"
+        type="radio"
+        value="2"
+        <%= photo.privacy === 2 ? "checked" : "" %>
+      />
       <br />
       <label for="privacyInput3">Avalik</label>
       <br />
-      <input id="privacyInput3" name="privacyInput" type="radio" value="3" />
+      <input
+        id="privacyInput3"
+        name="privacyInput"
+        type="radio"
+        value="3"
+        <%= photo.privacy === 3 ? "checked" : "" %>
+      />
       <br />
       <input
         id="photoSubmit"
@@ -67,6 +75,11 @@
         type="submit"
         value="Lae ules"
       />
+    </form>
+    <form action="/gallery/photos/private/edit/<%= photo.id %>" method="POST">
+      <button id="photoDelete" name="photoDelete" type="submit">
+        Kustuta foto
+      </button>
     </form>
   </body>
 </html>
