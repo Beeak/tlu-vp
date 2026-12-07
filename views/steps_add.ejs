@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <title>Henry Kalvi Kaalma, veebiprogrammeerimine</title>
+  </head>
+  <body>
+    <img src="/img/veebiprogrammeerimine_2026_TA.png" alt="" />
+    <h1>Henry Kalvi Kaalma, veebiprogrammeerimine</h1>
+    <p>
+      See leht on loodud veebiprogrammeerimise kursusel
+      <a href="https://www.tlu.ee">Tallinna Ülikoolis</a> ning ei sisalda
+      tõsiseltvõetavat sisu!
+    </p>
+    <h1>Sammude lisamine</h1>
+    <hr />
+    <p>Siin lehel saab lisada päevaseid sammude tulemusi.</p>
+    <hr />
+    <ul>
+      <li><a href="/steps">Tagasi sammude lehele</a></li>
+    </ul>
+
+    <form action="/steps/add" method="POST">
+      <label for="contestantInput">Osaleja number</label>
+      <br />
+      <input
+        id="contestantInput"
+        name="contestantInput"
+        type="number"
+        min="1"
+        required
+      />
+      <br />
+      <label for="stepsInput">Sammude arv</label>
+      <br />
+      <input
+        id="stepsInput"
+        name="stepsInput"
+        type="number"
+        min="0"
+        required
+      />
+      <br />
+      <label for="dateInput">Kuupäev</label>
+      <br />
+      <input
+        id="dateInput"
+        name="dateInput"
+        type="date"
+        value="<%= today %>"
+        required
+      />
+      <br /><br />
+      <button type="submit">Salvesta sammud</button>
+    </form>
+
+    <hr />
+    <h2>3 parimat osalejat</h2>
+    <% if (topThree && topThree.length > 0) { %>
+      <ol>
+        <% topThree.forEach(function(row) { %>
+          <li>
+            Osaleja <%= row.osaleja_nr %> : <%= row.max_sammud %> sammu
+          </li>
+        <% }); %>
+      </ol>
+    <% }  %>
+
+    <% if (contestantSteps) { %>
+      <hr />
+      <h2>Osaleja <%= contestant %> tulemused</h2>
+      <ul>
+        <% contestantSteps.forEach(function(row) { %>
+          <li>
+            <%= new Date(row.sisestatud).toLocaleDateString("et-EE") %> : <%= row.sammud %> sammu
+          </li>
+        <% }); %>
+      </ul>
+    <% } %>
+  </body>
+</html>

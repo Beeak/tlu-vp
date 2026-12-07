@@ -1,0 +1,22 @@
+Sammude väljakutse
+Tuleb luua „süsteem“, mis haldab päevase sammude hulga väljakutse tulemusi. Kokkuleppeliselt
+tähistatakse võistlejaid numbritega (1, 2, …). Andmetabelis on võistleja number, kuupäev (mille sammude
+arv sisestatakse) ja sammude arv.
+Sammude arvu sisestamisel tuleb sisestada osaleja number, sammude arv ja kuupäev. Kui selle kuupäeva
+sammude arv on juba sisestatud, siis varasem sammude arv asendatakse. Süsteem peab sammude
+sisestamise järel tooma ekraanile selle võistleja kõik senised tulemused sorteerituna kuupäeva järgi
+kahanevalt.
+Leht peab kogu aeg näitama ka kolme parimat tulemust (kõigi võistlejate seast).
+    * Veebilehel vorm, milles saab sisestada osaleja numbri, kuupäeva ja sammude arvu, mis
+    salvestatakse andmetabelisse.
+    Kuupäeva sisendi algväärtus peaks olema tänane kuupäev (value atribuut).
+    * Sisestuse järel (mitte esimest korda lehele sattudes) tuuakse ekraanile loend kõigist selle osaleja
+    senistest tulemustest kahanevas järjekorras (näha on kuupäev ja sammude arv).
+    Sisestades juba olemasoleva kuupäevaga sammude arvu, muudetakse andmetabelis varasem
+    tulemus.
+    * Lehel on kogu aeg nähtaval kolm parimat tulemust. Vähemalt kolm suurimat sammude arvu aga
+    soovitavalt kolm parimat osalejat.
+    Selleks võiks kasutada SQL MAX funktsiooni (näiteks MAX(sammud) ). Et loendamise tulemused
+    väljastataks grupeerituna osalejate kaupa, siis tuleks kasutada SQL funktsiooni GROUP (näiteks
+    GROUP by person ). Loomulikult tuleb tulemused järjestada suuremast väiksemani ja siis väljastada
+    vaid kolm!

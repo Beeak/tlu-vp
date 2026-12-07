@@ -2,25 +2,26 @@ const mysql = require("mysql2/promise");
 const fs = require("fs").promises;
 const path = require("path");
 const sharp = require("sharp");
+const pool = require("../src/dbPool");
 
 const originalPath = process.env.UPLOAD_ORIGINAL_PATH;
 const resizedPath = process.env.UPLOAD_RESIZED_PATH;
 const thumbnailPath = process.env.UPLOAD_THUMBNAIL_PATH;
 const watermarkPath = process.env.WATERMARK_PATH || "./public/img/TLU-logo.jpg";
 
-const conn = mysql.createConnection({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-});
+// const conn = mysql.createConnection({
+//   host: process.env.DB_HOST,
+//   user: process.env.DB_USER,
+//   password: process.env.DB_PASSWORD,
+//   database: process.env.DB_NAME,
+// });
 
 const getLatestPublicPhoto = async () => {
   const sqlReq = `
     SELECT filename, alt AS alttext FROM galleryphotos
     WHERE id=(SELECT MAX(id) FROM galleryphotos
     WHERE privacy=3 AND deleted IS NULL)`;
-  const [rows] = await (await conn).execute(sqlReq);
+  const [rows] = await pool.execute(sqlReq);
   if (!rows[0]) return null;
   rows[0].alttext = rows[0].alttext || "Uusim avalik foto";
   return rows[0];
@@ -46,7 +47,7 @@ const galleryPhotos = async (req, res) => {
     const privacy = 2;
     let sqlReq =
       "SELECT count(id) AS photos FROM galleryphotos WHERE privacy >= ? AND deleted IS NULL";
-    const [countResult] = await (await conn).execute(sqlReq, [privacy]);
+    const [countResult] = await pool.execute(sqlReq, [privacy]);
     const photoCount = countResult[0].photos;
 
     //kui lehekulje nr on liiga suur
@@ -70,7 +71,7 @@ const galleryPhotos = async (req, res) => {
     sqlReq = `
       SELECT id, filename, alt AS alttext FROM galleryphotos
       WHERE privacy >= 2 AND deleted IS NULL ORDER BY id DESC LIMIT ?, ?`;
-    const [photos] = await (await conn).execute(sqlReq, [skip, limit]);
+    const [photos] = await pool.execute(sqlReq, [skip, limit]);
     photos.forEach((photo) => {
       photo.alttext = photo.alttext || "Galerii foto";
     });
@@ -96,7 +97,7 @@ const galleryPhotosPrivate = async (req, res) => {
     const userId = req.session.userId;
     let sqlReq =
       "SELECT count(id) AS photos FROM galleryphotos WHERE user_id = ? AND deleted IS NULL";
-    const [countResult] = await (await conn).execute(sqlReq, [userId]);
+    const [countResult] = await pool.execute(sqlReq, [userId]);
     const photoCount = countResult[0].photos;
 
     //kui lehekulje nr on liiga suur
@@ -120,7 +121,7 @@ const galleryPhotosPrivate = async (req, res) => {
     sqlReq = `
       SELECT id, filename, alt AS alttext FROM galleryphotos
       WHERE deleted IS NULL AND user_id = ? ORDER BY id DESC LIMIT ?, ?`;
-    const [photos] = await (await conn).execute(sqlReq, [userId, skip, limit]);
+    const [photos] = await pool.execute(sqlReq, [userId, skip, limit]);
     photos.forEach((photo) => {
       photo.alttext = photo.alttext || "Galerii foto";
     });
@@ -144,7 +145,7 @@ const galleryPhotoPrivateEdit = async (req, res) => {
     const userId = req.session.userId;
     let sqlReq =
       "SELECT id, filename, alt AS alttext, privacy FROM galleryphotos WHERE id = ? AND user_id = ? AND deleted IS NULL";
-    const [photos] = await (await conn).execute(sqlReq, [photoId, userId]);
+    const [photos] = await pool.execute(sqlReq, [photoId, userId]);
     if (!photos[0]) {
       return res.status(404).send("Fotot ei leitud.");
     }
@@ -169,7 +170,7 @@ const galleryPhotoPrivateEditPost = async (req, res) => {
 
     let sqlReq =
       "SELECT id FROM galleryphotos WHERE id = ? AND user_id = ? AND deleted IS NULL";
-    const [photos] = await (await conn).execute(sqlReq, [photoId, userId]);
+    const [photos] = await pool.execute(sqlReq, [photoId, userId]);
     if (!photos[0]) {
       return res.status(404).send("Fotot ei leitud.");
     }
@@ -177,7 +178,7 @@ const galleryPhotoPrivateEditPost = async (req, res) => {
     if (req.body.photoDelete !== undefined) {
       sqlReq =
         "UPDATE galleryphotos SET deleted = 1 WHERE id = ? AND user_id = ? AND deleted IS NULL";
-      await (await conn).execute(sqlReq, [photoId, userId]);
+      await pool.execute(sqlReq, [photoId, userId]);
     } else {
       const privacy = Number(req.body.privacyInput);
       const alttext = req.body.altInput;
@@ -191,9 +192,7 @@ const galleryPhotoPrivateEditPost = async (req, res) => {
 
       sqlReq =
         "UPDATE galleryphotos SET privacy = ?, alt = ? WHERE id = ? AND user_id = ? AND deleted IS NULL";
-      await (
-        await conn
-      ).execute(sqlReq, [privacy, alttext.trim(), photoId, userId]);
+      await pool.execute(sqlReq, [privacy, alttext.trim(), photoId, userId]);
     }
     res.redirect("/gallery/photos/private");
   } catch (err) {
@@ -241,9 +240,7 @@ const galleryPhotoUploadPost = async (req, res) => {
     let sqlReq =
       "INSERT INTO galleryphotos (filename, original_name, alt, privacy, user_id) VALUES (?, ?, ?, ?, ?) ";
     const userId = req.session.userId;
-    const [result] = await (
-      await conn
-    ).execute(sqlReq, [
+    const [result] = await pool.execute(sqlReq, [
       fileName,
       req.file.originalname,
       req.body.altInput?.trim() || "Uusim avalik foto",

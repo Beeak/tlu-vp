@@ -12,6 +12,7 @@ const checkLogin = require("./src/checkLogin");
 //moodul andmebaasiga suhtlemiseks, promises osaga async programmeerimise jaoks
 const dateET = require("./src/dateTimeET");
 const folkWisdom = require("./src/folkWisdom");
+const pool = require("./src/dbPool");
 
 //eesti filmid marsruudid
 const eestifilmRouter = require("./routes/eestifilmRoutes");
@@ -114,4 +115,19 @@ app.use("/eestifilm", eestifilmRouter);
 app.use("/gallery", galleryUploadRouter);
 app.use(authRouter);
 
-app.listen(PORT);
+//Serveri sulgedes sulgeme ka andmebaasi pool'i
+const closeDBPool = () => {
+  console.log("Sulgen serveri");
+  server.close(async () => {
+    await pool.end();
+    console.log("Andmebaasi ühendused on suletud");
+    process.exit(0);
+  });
+};
+
+process.on("SIGTERM", closeDBPool);
+process.on("SIGINT", closeDBPool);
+
+const server = app.listen(PORT, () => {
+  console.log("Server käivitus pordil ", PORT);
+});

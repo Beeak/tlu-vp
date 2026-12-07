@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <title>Henry Kalvi Kaalma, veebiprogrammeerimine</title>
+    <link rel="stylesheet" href="/style/gallery.css" />
+    <script src="/js/gallery.js" defer></script>
+  </head>
+  <body>
+    <img src="/img/veebiprogrammeerimine_2026_TA.png" alt="" />
+    <h1>Sammude väljakutse</h1>
+    <p>
+      See leht on loodud veebiprogrammeerimise kursusel
+      <a href="https://www.tlu.ee">Tallinna Ülikoolis</a> ning ei sisalda
+      tõsiseltvõetavat sisu!
+    </p>
+    <hr />
+    <p><a href="/">Tagasi avalehele</a></p>
+    <p><a href="/steps/add">Lae uued sammud üles</a></p>
+
+    <ol>
+      <% steps.forEach(function(step) { %>
+        <li>
+          Osaleja <%= step.osaleja_nr %>: <%= step.sammud %> sammu
+          (kuupäev: <%= new Date(step.sisestatud).toLocaleDateString("et-EE") %>)
+        </li>
+      <% }); %>
+    </ol>
+  </body>
+</html>
